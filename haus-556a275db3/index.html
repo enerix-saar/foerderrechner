@@ -1470,10 +1470,15 @@ function messPunkt(p) {
 }
 
 const SPEICHER = 'haus-am-berg-markierungen';
-let liste = []; try { liste = JSON.parse(localStorage.getItem(SPEICHER) || '[]'); } catch (e) { liste = []; }
+// Alex 12.12.2026: Markierungen gehören zu einer Fassung. Kommt eine neue Fassung (nach dem Umbau), sind die alten Punkte abgearbeitet
+// und verschwinden von selbst. Neu laden derselben Fassung behält sie.
+const FASSUNG = "2026-12-12 21:24:23";
+let liste = []; try { const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
+  liste = (g && !Array.isArray(g) && g.fassung === FASSUNG && Array.isArray(g.liste)) ? g.liste : []; } catch (e) { liste = []; }
 const pins = new THREE.Group(); scene.add(pins);
 const geschossVon = z => z < -0.16 ? 'UG' : z < 2.75 ? 'EG' : 'Dach';
-function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(liste)); } catch (e) {} }
+function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify({fassung: FASSUNG, liste})); } catch (e) {} }
+sichern();
 function ortText(m) { return `${m.geschoss}${m.plan ? ' (Grundriss)' : m.gehen ? ' (Begehen)' : ''} · Feld ${m.feld} · x ${zahl(m.hx)} / y ${zahl(m.hy)} m · Höhe ${m.z >= 0 ? '+' : ''}${zahl(m.z)} m`; }
 function zeichne() {
   pins.clear();
