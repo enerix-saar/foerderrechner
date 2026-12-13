@@ -47,12 +47,17 @@ select{font:inherit;font-size:13px;padding:4px 6px;border-radius:6px;border:1px 
 #modi{position:fixed;top:12px;left:296px;display:flex;gap:2px;background:var(--panel);border:1px solid var(--linie);border-radius:9px;padding:3px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:5}
 #modi button{border:0;background:transparent;padding:7px 12px;border-radius:6px;white-space:nowrap}
 #modi button.an{background:var(--gruen);color:#fff}
-#htbox{position:fixed;top:58px;left:606px;width:330px;max-height:calc(100vh - 80px);overflow:auto;background:var(--panel);border:1px solid var(--linie);border-radius:9px;padding:9px 11px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:5;display:none;font-size:13px}
+#htbox{position:fixed;top:58px;right:12px;width:250px;max-height:min(62vh, calc(100vh - 80px));overflow:auto;background:var(--panel);border:1px solid var(--linie);border-radius:9px;padding:9px 11px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:5;display:none;font-size:13px}
 body.mht #htbox{display:block}
 #htbox .cb{display:block;margin-top:4px}
 .htfarbe{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px -1px 2px}
 #htinfo{margin-top:7px;padding-top:6px;border-top:1px solid var(--linie);color:var(--klein)}
-#htliste{margin-top:6px;font-size:12px}
+#htliste{margin-top:4px;font-size:12px}
+#htkopf{display:flex;justify-content:space-between;align-items:center}
+#htzu{padding:1px 9px;font-size:13px}
+#htbox.klein #htrumpf{display:none}
+#htbox.klein{max-height:none}
+#htbef2 summary{cursor:pointer;margin-top:7px;color:var(--klein)}
 .htb{padding:4px 0 4px 8px;border-left:3px solid #ccc;margin-top:4px}
 .htb.rot{border-color:#D8001D}.htb.gelb{border-color:#E0A000}.htb.info{border-color:#9aa}
 #dsbox{position:fixed;top:58px;left:296px;width:300px;background:var(--panel);border:1px solid var(--linie);border-radius:9px;padding:9px 11px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:5;display:none;font-size:13px}
@@ -128,11 +133,11 @@ body.mgehen.touch #joy{display:block}
  <button id="dsknopf" style="display:none">Dachstuhl</button>
  <button id="htknopf" style="display:none">Haustechnik</button>
 </div>
-<div id="htbox"><b>Haustechnik</b><div class="unter" id="htquelle"></div><div id="htgew"></div>
+<div id="htbox"><div id="htkopf"><b>Haustechnik</b><button id="htzu" title="Einklappen">–</button></div><div id="htrumpf"><div class="unter" id="htquelle"></div><div id="htgew"></div>
  <label class="cb"><input type="checkbox" id="htroent" checked>Durch Wände sehen</label>
  <label class="cb"><input type="checkbox" id="htbef" checked>Befunde der Prüfung zeigen</label>
  <div class="knoepfe" style="margin-top:6px"><button id="htbad">Bad EG ansehen</button></div>
- <div id="htinfo">Klick auf ein Teil zeigt, was es ist.</div><div id="htliste"></div></div>
+ <div id="htinfo">Klick auf ein Teil zeigt, was es ist.</div><details id="htbef2"><summary>Befunde lesen</summary><div id="htliste"></div></details></div></div>
 <div id="dsbox"><b>Dachstuhl nach Abbundplan</b><div class="unter" id="dsquelle"></div>
  <label class="cb"><input type="checkbox" id="dsziegel">Ziegel auflegen</label>
  <label class="cb"><input type="checkbox" id="dsmauer" checked>Mauerkronen nach Zimmerer</label>
@@ -2390,13 +2395,15 @@ if (HAUSTECHNIK) {
   const knopf = document.getElementById('htknopf'); knopf.style.display = '';
   window.haustechnik = an => { htAn = an; htGruppe.visible = an; document.body.classList.toggle('mht', an); knopf.classList.toggle('an', an); zeichnen(); };
   knopf.addEventListener('click', () => window.haustechnik(!htAn));
+  const box = document.getElementById('htbox'), zu = document.getElementById('htzu');
+  zu.addEventListener('click', () => { const k = box.classList.toggle('klein'); zu.textContent = k ? '+' : '–'; zu.title = k ? 'Aufklappen' : 'Einklappen'; });
   document.getElementById('htbad').addEventListener('click', () => { if (ansicht !== '3d') setzeAnsicht('3d'); const r = raumBei(7.9, 2.0, 'EG'); if (r) raumOeffnen(r.id); });
   renderer.domElement.addEventListener('pointerup', e => {
     if (!htAn || !runter || Math.hypot(e.clientX - runter[0], e.clientY - runter[1]) > 5) return;
     const r = renderer.domElement.getBoundingClientRect();
     maus.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(maus, camera);
     const t = ray.intersectObjects(htTeile.filter(m => m.visible && m.parent.visible && m.parent.parent.visible), false)[0];
-    if (t) document.getElementById('htinfo').textContent = t.object.userData.htInfo;
+    if (t) { document.getElementById('htinfo').textContent = t.object.userData.htInfo; box.classList.remove('klein'); zu.textContent = '–'; }
   }, true);
 }
 
