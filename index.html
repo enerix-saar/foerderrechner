@@ -10,7 +10,7 @@
   Erstellt: 2026-10-21 (Diana)
   Beschreibung: Preis netto/brutto, KfW-Heizungsförderung 458 nach Gebäude, alter Heizung,
   Einkommen und Kind; Vor-Ort-Ansicht für den Kunden, Ablage als PDF und als Datensatz.
-  Fördersätze: KI Alex\00_Firmenwissen\08_fachwissen\foerderung.md, Abschnitt 1, Stand 02.11.2026
+  Fördersätze: KI Alex\00_Firmenwissen\08_fachwissen\foerderung.md, Abschnitt 1, Stand 19.12.2026
   (Richtlinie BEG EM vom 17.08.2026, BAnz AT 27.08.2026 B1; Merkblätter 458/459 Stand 09/2026;
   Infoblatt V11.1 und TFAQ V8.0 ab 01.11.2026). Repariert am 2026-11-02 (Diana), Befunde F1 bis F22,
   nachgebessert am 2026-11-02: N1 (Hinweis nach Neuladen) und N2 (PDF wieder auf einer Seite).
@@ -84,7 +84,27 @@ input.formular,select.formular{background:#f3f8e8}
 .hinweis{padding:8px 12px}
 .angaben{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 12px;font-size:10.5pt}
 .angaben div:nth-child(odd){color:var(--leise)}
+/* Dunkle Ansicht für den Kundenleitfaden (05.12.2026, Desi): nur am Bildschirm und nur mit ?dunkel in der Adresse. Druck und Rechnung bleiben unberührt. */
+@media screen{
+html.dunkel{--flaeche:#02070a;--karte:rgba(9,22,26,.86);--linie:rgba(148,191,34,.25);--text:#e6f0ed;--leise:#9fb3af;--tief:#c4ec74;--gruen:#94bf22;color-scheme:dark}
+html.dunkel body{background:radial-gradient(70% 60% at 50% 40%,#123c3a,#071a1d 45%,#02070a 80%) fixed #02070a}
+html.dunkel header{background:rgba(8,18,22,.82);border-bottom-color:#94bf22}
+html.dunkel button{background:rgba(8,18,22,.7);color:#dfeee9;border-color:rgba(148,191,34,.5)}
+html.dunkel button.voll{background:#94bf22;color:#06130a}
+html.dunkel .karte{box-shadow:0 10px 40px rgba(0,0,0,.35)}
+html.dunkel .karte h2 .nr{color:#06130a}
+html.dunkel input[type=text],html.dunkel input[type=number],html.dunkel input[type=date],html.dunkel select{background:#0c1b20;border-color:rgba(255,255,255,.2);color:#fff}
+html.dunkel input.formular,html.dunkel select.formular{background:#16301f}
+html.dunkel .gelb{background:rgba(255,201,77,.16);color:#ffe6ac}
+html.dunkel .schalter label{color:#c4ec74}
+html.dunkel .schalter input:checked+label{background:#94bf22;color:#06130a}
+html.dunkel .hero{background:linear-gradient(120deg,#094a23,#0d7c3d);box-shadow:0 0 50px rgba(148,191,34,.25)}
+html.dunkel .balken{background:#12262b}
+html.dunkel .warnung{background:rgba(220,0,0,.14);border-color:rgba(255,90,70,.5);color:#ffb3a8}
+html.dunkel .aus{color:#6f807c}
+}
 </style>
+<script>if(/[?&]dunkel(&|$)/.test(location.search))document.documentElement.classList.add('dunkel');</script>
 <style id="druckStil" media="print">
 /* Druck / PDF: eine A4-Seite wie im Original. Passt es trotzdem nicht, verkleinert passeDruck() über --druckzoom. */
 @page{size:A4;margin:10mm 13mm 9mm}
@@ -126,7 +146,7 @@ main{display:block;padding:7px 0 0;max-width:none}
     <button id="bPdf" class="voll" title="Übersicht als PDF in den Kundenordner">PDF für den Kunden</button>
     <input type="file" id="datei" accept=".json" hidden>
   </div>
-  <div class="stand"><span id="sProg">KfW-Heizungsförderung 458</span><br>Stand 02.11.2026</div>
+  <div class="stand"><span id="sProg">KfW-Heizungsförderung 458</span><br>Stand 19.12.2026</div>
 </header>
 
 <main>
@@ -141,7 +161,7 @@ main{display:block;padding:7px 0 0;max-width:none}
     </div>
     <div class="reihe" style="margin-top:12px">
       <div><label for="gGeraet">Wärmepumpe</label><input type="text" id="gGeraet" placeholder="z. B. M-TEC 9 kW, R290"></div>
-      <div><label for="gEU">Ursprung des Geräts</label><select id="gEU"><option value="unklar">noch unklar</option><option value="eu">EU (Wertschöpfungsbonus)</option><option value="nicht">außerhalb der EU</option></select></div>
+      <div><label for="gEU">Ursprung des Geräts</label><select id="gEU"><option value="unklar">noch unklar (gerechnet wie EU)</option><option value="eu">EU oder Partnerland</option><option value="nicht">außerhalb (z. B. China)</option></select></div>
       <div><label for="gAngebot">Angebots-Nr.</label><input type="text" id="gAngebot" placeholder="AN065-26-…"></div>
       <div><label for="dBeratung">Beratung am</label><input type="date" id="dBeratung"></div>
     </div>
@@ -237,19 +257,19 @@ main{display:block;padding:7px 0 0;max-width:none}
   <div class="karte vergleich">
     <h2>Jetzt oder später beantragen</h2>
     <table><thead><tr><th>Antrag ab</th><th>Höchstbetrag</th><th>Fördersatz</th><th>Zuschuss</th></tr></thead><tbody id="rVergleich"></tbody></table>
-    <div class="tipp"><span class="nurschirm">Der Höchstbetrag für die erste Wohneinheit sinkt ab 01.02.2027 jedes halbe Jahr um 750 €, bis auf 22.000 € ab 01.08.2030. Der Bonus für den schnellen Heizungstausch sinkt im selben Takt um je 4 Prozentpunkte und entfällt ab 01.08.2028. Ab dem 1. Quartal 2027 beträgt die Grundförderung 15 %, weitere 15 % gibt es nur für Wärmepumpen mit Ursprung in der EU (laut KfW einschließlich assoziierter Märkte). Der genaue Starttermin steht noch nicht fest.</span><span class="nurdruck">Höchstbetrag und Bonus für den schnellen Heizungstausch sinken ab 01.02.2027 jedes halbe Jahr. Ab dem 1. Quartal 2027, genauer Tag noch offen, gibt es 15 % Grundförderung, weitere 15 % nur bei Ursprung der Wärmepumpe in der EU.</span></div>
+    <div class="tipp"><span class="nurschirm">Der Höchstbetrag für die erste Wohneinheit sinkt ab 01.02.2027 jedes halbe Jahr um 750 €, bis auf 22.000 € ab 01.08.2030. Der Bonus für den schnellen Heizungstausch sinkt im selben Takt um je 4 Prozentpunkte und entfällt ab 01.08.2028. Laut Entwurf des BMWE vom 18.11.2026 beträgt die Grundförderung ab 01.07.2027 15 %, weitere 15 % gibt es für Wärmepumpen mit Endmontage in der EU oder einem gelisteten Partnerland. Endgültig soll das im Januar 2027 feststehen.</span><span class="nurdruck">Höchstbetrag und Bonus für den schnellen Heizungstausch sinken ab 01.02.2027 jedes halbe Jahr. Ab 01.07.2027 (Entwurf) gibt es 15 % Grundförderung, weitere 15 % nur bei Endmontage der Wärmepumpe in der EU oder einem Partnerland.</span></div>
   </div>
 
   <div class="karte hinweis">
-    <span class="kurz">Berechnung nach KfW <span class="pNr">458</span>, Stand 02.11.2026. Keine Förderzusage, maßgeblich sind die Bedingungen am Tag des Antrags.</span>
-    <span class="lang"><b>Wichtig.</b> Diese Übersicht ist eine Berechnung nach den Förderbedingungen der KfW (Heizungsförderung <span class="pNr">458</span>), Stand 02.11.2026. Sie ist keine Förderzusage. Die tatsächliche Höhe hängt von Ihrer Situation und den Bedingungen am Tag der Antragstellung ab. Den Antrag stellen Sie selbst bei der KfW, bevor die Arbeiten beginnen. Wir liefern Ihnen dafür die Bestätigung zum Antrag.<span id="hEink"> Den Einkommensbonus weisen Sie mit Ihren Steuerbescheiden nach.</span></span>
+    <span class="kurz">Berechnung nach KfW <span class="pNr">458</span>, Stand 19.12.2026. Keine Förderzusage, maßgeblich sind die Bedingungen am Tag des Antrags.</span>
+    <span class="lang"><b>Wichtig.</b> Diese Übersicht ist eine Berechnung nach den Förderbedingungen der KfW (Heizungsförderung <span class="pNr">458</span>), Stand 19.12.2026. Sie ist keine Förderzusage. Die tatsächliche Höhe hängt von Ihrer Situation und den Bedingungen am Tag der Antragstellung ab. Den Antrag stellen Sie selbst bei der KfW, bevor die Arbeiten beginnen. Wir liefern Ihnen dafür die Bestätigung zum Antrag.<span id="hEink"> Den Einkommensbonus weisen Sie mit Ihren Steuerbescheiden nach.</span></span>
     <div class="nurdruck" style="margin-top:8px">enerix Saar · Energietechnik Geier GmbH · erstellt am <span id="druckDatum"></span></div>
   </div>
 </section>
 </main>
 
 <script>
-// ===== FOERDERUNG (Quelle foerderung.md, Abschnitt 1, Stand 02.11.2026) =====
+// ===== FOERDERUNG (Quelle foerderung.md, Abschnitt 1, Stand 19.12.2026) =====
 // Richtlinie BEG EM vom 17.08.2026 (BAnz AT 27.08.2026 B1), KfW-Merkblätter 458/459 Stand 09/2026,
 // Infoblatt V11.1 und TFAQ V8.0 (beide ab 01.11.2026).
 const MWST = 0.19;
@@ -258,7 +278,11 @@ const GRUND = 30;                         // Grundförderung bis Ende 2026
 // Wertschöpfungsbonus nur bei Ursprung in der EU. Kein Zuschuss, wenn schon eine erneuerbare Heizung ab 2008 oder ein
 // Wärmenetz versorgt, bei älteren erneuerbaren Heizungen nur 25 % der Kosten. Genauer Starttag offen (Infoblatt V11.1
 // Nr. 1.8, "im Laufe des 1. Quartals 2027"), vorsichtig der früheste Tag. Nennt die KfW den Tag, hier nachtragen.
-const Q1_2027 = "2027-01-01", Q1_ENDE = "2027-03-31";
+const Q1_2027 = "2027-01-01", Q1_ENDE = "2027-03-31";   // nur noch für den Ersatz erneuerbarer Heizungen (5.3, 8.3.3)
+// Wertschöpfungsbonus: BMWE-Konsultationsentwurf vom 18.11.2026 verschiebt den Start auf den 01.07.2027 (pv magazine
+// 23.11.2026, haustec, c-ober). Endgültig soll es im Infoblatt im Januar 2027 stehen, dann hier prüfen. Bis dahin 30 %.
+// Ursprung "noch unklar" rechnet mit EU (Viessmann, Bosch, M-TEC, LAMBDA montieren in der EU) und zeigt den Abzug ohne.
+const WS_START = "2027-07-01";
 const GRUND_NEU = 15, WERT_BONUS = 15;
 const ERSATZ_JAHR = 2008, ERSATZ_PAUSCHAL = 0.25;
 const RL_AB = "2026-07-21", RL_BIS = "2030-12-31";   // Richtlinie Nr. 10
@@ -315,9 +339,9 @@ function hoechstbetrag(n, erste){
   return erste + WE2BIS6 * Math.min(Math.max(n-1,0),5) + WEAB7 * Math.max(n-6,0);
 }
 function grundSatz(datum){
-  if (datum < Q1_2027) return {grund:GRUND, wert:0, neu:false, eu:""};
+  if (datum < WS_START) return {grund:GRUND, wert:0, neu:false, eu:""};
   const eu = $("gEU").value;
-  return {grund:GRUND_NEU, wert: eu === "eu" ? WERT_BONUS : 0, neu:true, eu};
+  return {grund:GRUND_NEU, wert: eu === "nicht" ? 0 : WERT_BONUS, neu:true, eu};
 }
 // Inbetriebnahme der alten Heizung: zweistelliges Jahr wie im Vor-Ort-Formular (Heizlast!H16),
 // Monat unbekannt heißt vorsichtig Dezember. "sicher" ist der erste Antragstag, an dem 20 Jahre sicher erreicht sind.
@@ -484,9 +508,9 @@ function zeige(){
   const mehr = r.n > 1 && !r.einzeln ? `, auf ${eur(r.bonusBasis)} Anteil der eigenen Wohnung` : "";
   const teile = [
     {name:"Grundförderung", satz:r.gs.grund, euro:R(c0), roh:c0, farbe:"var(--tief)",
-     grund: r.gs.neu ? "für jede neue Wärmepumpe, ab dem 1. Quartal 2027" : "für jede neue Wärmepumpe"},
+     grund: r.gs.neu ? "für jede neue Wärmepumpe, ab 01.07.2027 (Entwurf BMWE)" : "für jede neue Wärmepumpe"},
     ...(r.gs.neu ? [{name:"Wertschöpfungsbonus", satz:r.gs.wert, euro:R(c1)-R(c0), roh:c1-c0, farbe:"var(--tief)",
-     grund: r.gs.wert ? "Wärmepumpe mit Ursprung in der EU" : (r.gs.eu === "nicht" ? "Wärmepumpe nicht aus der EU" : "15 % nur bei Ursprung in der EU, Gerät noch nicht geklärt")}] : []),
+     grund: r.gs.eu === "nicht" ? "Wärmepumpe nicht aus der EU" : r.gs.eu === "eu" ? "Endmontage in der EU oder einem gelisteten Land, Herstellererklärung" : "angenommen EU-Montage, Herstellererklärung noch einholen"}] : []),
     {name:"Bonus schneller Heizungstausch", satz:r.klima.satz, euro:R(c2)-R(c1), roh:c2-c1, farbe:"var(--gruen)",
      grund: r.klima.grund || ("Tausch der alten Heizung bei Antrag bis " + naechsteStufe(datum) + mehr)},
     {name:"Einkommensbonus", satz:r.eink.satz, euro:R(c3)-R(c2), roh:c3-c2, farbe:"var(--hell)",
@@ -517,7 +541,7 @@ function zeige(){
 
   // Vergleich
   const j = parseInt(datum.slice(0,4));
-  let termine = [datum, ...FAHRPLAN.map(f=>f[0]).filter(d => d > datum).slice(0,2)];
+  let termine = [datum, ...[...FAHRPLAN.map(f=>f[0]), WS_START].sort().filter(d => d > datum).slice(0,3)];
   const altZ = ["gas","bio"].includes($("hArt").value) && r.selbst && $("hLaeuft").checked ? zwanzigJahre(j) : {};
   if (altZ.sicher && altZ.sicher > datum && altZ.sicher < "2028-08-01" && !termine.includes(altZ.sicher)) termine = [...termine, altZ.sicher].sort();
   let v = "", ersatzSpaeter = false;
@@ -543,7 +567,8 @@ function zeige(){
   if (r.ersatz.pauschal) w += tipp("Ab dem 1. Quartal 2027 zählen beim Tausch einer erneuerbaren Heizung von vor 2008 nur pauschal 25 % der Kosten als förderfähig.");
   if (r.ersatz.offen) w += warnung("Jahr der Inbetriebnahme fehlt. Ab dem 1. Quartal 2027 gibt es bei erneuerbaren Heizungen ab 2008 keinen Zuschuss, davor zählen nur 25 % der Kosten.");
   else if (ersatzSpaeter && !r.ersatz.aus && !r.ersatz.pauschal) w += tipp("Ab dem 1. Quartal 2027 gibt es beim Tausch einer erneuerbaren Heizung mit Inbetriebnahme ab 2008 keinen Zuschuss mehr, davor zählen nur 25 % der Kosten. Das zeigen die späteren Zeilen der Tabelle.");
-  if (r.gs.neu && datum <= Q1_ENDE && !ad.sperre) w += tipp("Die neuen Regeln ab dem 1. Quartal 2027 treten im Laufe des Quartals in Kraft, der genaue Tag steht noch nicht fest. Gerechnet ist vorsichtig ab 01.01.2027.");
+  if (r.gs.neu && !ad.sperre && r.gs.eu === "unklar") w += tipp(`Ab 01.07.2027 gibt es laut Entwurf 30 % nur noch für Wärmepumpen mit Endmontage in der EU oder einem gelisteten Partnerland (nicht China, Indien, USA). Gerechnet mit EU-Ursprung. Ohne wären es ${eur(r.ff * WERT_BONUS/100)} weniger.`);
+  if (r.gs.neu && !ad.sperre) w += tipp("Der Termin 01.07.2027 für den Wertschöpfungsbonus stammt aus dem Entwurf des BMWE vom 18.11.2026, endgültig im Januar 2027.");
   if (firma) w += warnung(`Gehört das Haus einer Firma oder GbR, läuft der Antrag über KfW 459, ${r.gs.neu ? "Grundförderung und Wertschöpfungsbonus wie hier," : "30 %"} ohne Klima- und Einkommensbonus. `
     + (r.vst ? "Gerechnet auf den Nettopreis, weil die Umsatzsteuer als Vorsteuer zurückkommt." : "Gerechnet auf den Bruttopreis. Ist die Firma zum Vorsteuerabzug berechtigt, zählt nur der Nettopreis."));
   else if (r.vst) w += tipp("Mit Vorsteuerabzug zählt nur der Nettopreis als förderfähig.");
